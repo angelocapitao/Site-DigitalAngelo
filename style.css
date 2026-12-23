@@ -119,6 +119,7 @@ h1{font-size:var(--hero-titulo);letter-spacing:-.04em;line-height:1.04}
 
 .split p,.service p,.cert-copy p{color:var(--cor-texto-suave)}
 
+.about-intro img{width:min(100%,360px);height:auto;margin-top:24px;border-radius:var(--raio)}
 .about h2{color:var(--cor-marca-primaria-contraste)}
 
 .split p+p{margin-top:1em}
