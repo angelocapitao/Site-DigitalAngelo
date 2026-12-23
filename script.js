@@ -17,11 +17,11 @@
   function update() {
     const selected = choices.filter(i => i.checked).map(i => serviceNames[i.value]);
     const type = business.value.trim();
-    const lines = ['Olá, DigitalAngelo!'];
+    const lines = ['Olá, Ângelo!'];
     if (selected.length) lines.push('Tenho interesse nos seguintes serviços:', ...selected.map(s => '• ' + s));
-    else lines.push('Gostava de saber mais sobre os vossos serviços.');
+    else lines.push('Gostava de saber mais sobre os teus serviços.');
     if (type) lines.push('O meu tipo de negócio: ' + type + '.');
-    lines.push('Gostava de marcar uma reunião para conversar sobre o meu projeto. Obrigado!');
+    lines.push('Podemos conversar sobre o meu projeto? Obrigado!');
     bubble.textContent = lines.join('\n');
     bubble.classList.remove('pulse');
     requestAnimationFrame(() => bubble.classList.add('pulse'));
