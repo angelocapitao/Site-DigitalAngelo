@@ -59,7 +59,7 @@
     if (choice) {
       choice.checked = true;
       update();
-      feedback.textContent = choice.nextElementSibling.textContent + ' — adicionado à mensagem.';
+      feedback.textContent = 'Incluí «' + choice.nextElementSibling.textContent + '» na mensagem.';
     }
   }));
   if (validPhone) {
