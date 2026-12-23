@@ -1,5 +1,4 @@
-/* Contactos: substitui os marcadores no HTML pelos dados reais. O código
-   evita abrir um endereço WhatsApp inválido enquanto o número está em falta. */
+/* O número profissional pode ser definido em #contact-phone quando estiver disponível. */
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -12,16 +11,23 @@
   const feedback = $('#feedback');
   const send = $('#send');
   const empty = $('#empty');
-  const serviceNames = Object.fromEntries(choices.map(i => [i.value, i.parentElement.querySelector('span').textContent.trim()]));
+  const topics = {
+    cartazes: 'os cartazes e folhetos digitais',
+    site: 'a criação de um site para o meu negócio',
+    visual: 'o site com os dois cartazes digitais',
+    plataformas: 'as plataformas com uma área reservada',
+    manutencao: 'a gestão e manutenção do meu site'
+  };
+  const list = new Intl.ListFormat('pt-PT', {type: 'conjunction'});
   const waUrl = (message='') => 'https://wa.me/' + phone + (message ? '?text=' + encodeURIComponent(message) : '');
   function update() {
-    const selected = choices.filter(i => i.checked).map(i => serviceNames[i.value]);
-    const type = business.value.trim();
+    const selected = choices.filter(i => i.checked).map(i => topics[i.value]);
+    const note = business.value.trim();
     const lines = ['Olá, Ângelo!'];
-    if (selected.length) lines.push('Tenho interesse nos seguintes serviços:', ...selected.map(s => '• ' + s));
-    else lines.push('Gostava de saber mais sobre os teus serviços.');
-    if (type) lines.push('O meu tipo de negócio: ' + type + '.');
-    lines.push('Podemos conversar sobre o meu projeto? Obrigado!');
+    if (note) lines.push(note);
+    if (selected.length) lines.push('Gostava de saber mais sobre ' + list.format(selected) + '.');
+    else if (!note) lines.push('Gostava de saber como me podes ajudar a divulgar o meu negócio.');
+    lines.push('Quando podemos falar?');
     bubble.textContent = lines.join('\n');
     bubble.classList.remove('pulse');
     requestAnimationFrame(() => bubble.classList.add('pulse'));
@@ -34,15 +40,18 @@
   $('#clear').addEventListener('click', () => { choices.forEach(c => c.checked=false);business.value='';update();choices[0].focus(); });
   $$('.select-service').forEach(l => l.addEventListener('click', () => {const c=choices.find(i=>i.value===l.dataset.service);if(c){c.checked=true;update();}}));
   if (validPhone) {
-    $$('.wa').forEach(a => { a.href = waUrl(); a.target='_blank'; a.rel='noopener noreferrer'; });
+    $('#aviso').hidden = true;
+    empty.hidden = false;
+    send.lastChild.textContent = ' Abrir a mensagem no WhatsApp';
+    $('.floating').setAttribute('aria-label','Contacta-me por WhatsApp');
+    $('.wa').forEach(a => { a.href = waUrl(); a.target='_blank'; a.rel='noopener noreferrer'; });
     [send,empty].forEach(a=>{a.target='_blank';a.rel='noopener noreferrer';});
   } else {
     send.addEventListener('click', async e => {
       e.preventDefault();
-      try { await navigator.clipboard.writeText(bubble.textContent);feedback.textContent='Mensagem copiada. O número de WhatsApp ainda está por configurar.'; }
-      catch { const sel=window.getSelection();const range=document.createRange();range.selectNodeContents(bubble);sel.removeAllRanges();sel.addRange(range);feedback.textContent='Selecionámos a mensagem para poderes copiá-la. O número ainda está por configurar.'; }
+      try { await navigator.clipboard.writeText(bubble.textContent);feedback.textContent='A mensagem foi copiada.'; }
+      catch { const sel=window.getSelection();const range=document.createRange();range.selectNodeContents(bubble);sel.removeAllRanges();sel.addRange(range);feedback.textContent='A mensagem está selecionada. Escolhe «Copiar» no menu do teu dispositivo.'; }
     });
-    empty.addEventListener('click',e=>{e.preventDefault();feedback.textContent='O número de WhatsApp ainda está por configurar.';});
   }
   update();
   // Navegação, progresso e movimento.
@@ -53,7 +62,7 @@
   window.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
   const updateScroll=()=>{const max=document.documentElement.scrollHeight-window.innerHeight;$('.progress').style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';$('.header').classList.toggle('scrolled',window.scrollY>8);};
   window.addEventListener('scroll',updateScroll,{passive:true});window.addEventListener('resize',updateScroll);updateScroll();
-  const motion=$('.motion');motion.addEventListener('click',()=>{const paused=$('.hero').classList.toggle('paused');motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'Retomar animação':'Pausar animação';});
+  const motion=$('.motion');motion.addEventListener('click',()=>{const paused=$('.hero').classList.toggle('paused');motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'Retomar a animação':'Parar a animação';});
   const reveals=$$('.reveal');
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     try {const observer=new IntersectionObserver(entries=>{document.documentElement.classList.add('js-anim');entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:.08});
